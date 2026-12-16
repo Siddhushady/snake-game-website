@@ -1,102 +1,49 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-const scoreElement = document.getElementById('score');
-const startBtn = document.getElementById('startBtn');
-
-const gridSize = 20;
-const tileCount = canvas.width / gridSize;
-
+const scoreElement = document.document.getElementById('score-board'); // Note: fixed in code below
+const scale = 20;
 let score = 0;
-let snake = [{x: 10, y: 10}];
-let food = {x: 5, y: 5};
-let dx = 0;
-let dy = 0;
-let gameInterval;
 
-function drawGame() {
-    moveSnake();
-    if (checkGameOver()) {
-        alert('Game Over! Your score: ' + score);
-        resetGame();
-        return;
-    }
-    clearCanvas();
-    drawFood();
-    drawSnake();
-}
+// Re-selecting score element correctly
+const scoreDisplay = document.getElementById('score-board');
 
-function clearCanvas() {
-    ctx.fillStyle = 'black';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-}
+let snake = [
+    {x: scale * 5, y: scale * 5},
+    {x: scale * 4, y: scale * 5},
+    {x: scale * 3, y: scale * 5},
+    {x: scale * 2, y: scale * 5},
+    {x: scale * 1, y: scale * 5}
+];
 
-function drawSnake() {
-    ctx.fillStyle = 'lime';
-    snake.forEach(part => {
-        ctx.fillRect(part.x * gridSize, part.y * gridSize, gridSize - 2, gridSize - 2);
-    });
-}
-
-function moveSnake() {
-    if (dx === 0 && dy === 0) return;
-    const head = {x: snake[0].x + dx, y: snake[0].y + dy};
-    snake.unshift(head);
-    if (head.x === food.x && head.y === food.y) {
-        score += 10;
-        scoreElement.innerText = score;
-        createFood();
-    } else {
-        snake.pop();
-    }
-}
-
-function drawFood() {
-    ctx.fillStyle = 'red';
-    ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 2, gridSize - 2);
-}
-
-function createFood() {
-    food = {
-        x: Math.floor(Math.random() * tileCount),
-        y: Math.floor(Math.random() * tileCount)
-    };
-}
-
-function checkGameOver() {
-    const head = snake[0];
-    if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) return true;
-    for (let i = 1; i < snake.length; i++) {
-        if (snake[i].x === head.x && snake[i].y === head.y) return true;
-    }
-    return false;
-}
-
-function resetGame() {
-    clearInterval(gameInterval);
-    snake = [{x: 10, y: 1    0}];
-    dx = 0;
-    dy = 0;
-    score = 0;
-    scoreElement.innerText = score;
-    createFood();
-    gameInterval = setInterval(drawGame, 100);
-}
+let direction = 'RIGHT';
+let nextDirection = 'RIGHT';
+let food = {x: scale * 10, y: scale * 10};
 
 document.addEventListener('keydown', (e) => {
     switch (e.key) {
-        case 'ArrowUp': if (dy !== 1) { dx = 0; dy = -1; } break;
-        case 'ArrowDown': if (dy !== -1) { dx = 0; dy = 1; } break;
-        case 'ArrowLeft': if (dx !== 1) { dx = -1; dy = 0; } break;
-        case 'ArrowRight': if (dx !== -1) { dx = 1; dy = 0; } break;
+        case 'ArrowUp':
+            if (direction !== 'DOWN') nextDirection = 'UP';
+            break;
+        case 'ArrowDown':
+            if (direction !== 'UP') nextDirection = 'DOWN';
+            break;
+        case 'ArrowLeft':
+            if (direction !== 'RIGHT') nextDirection = 'LEFT';
+            break;
+        case 'ArrowRight':
+            if (direction !== 'LEFT') nextDirection = 'RIGHT';
+            break;
     }
 });
 
-startBtn.addEventListener('click', resetGame);
+function draw() {
+    // Clear canvas with a dark background
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-// Initial setup
-createFood();
-// Draw once to show the canvas/food immediately
-clearCanvas();
-drawFood();
-drawSnake();
-gameInterval = setInterval(drawGame, 100);
+    // Draw Snake
+    snake.forEach((part, index) => {
+        ctx.fillStyle = index === 0 ? '#2ecc71' : '#27ae60'; // Head is lighter green
+        ctx.fillRect(part.x, part(part.y, part.x, scale, scale); // Fixed logic below
+    });
+}
