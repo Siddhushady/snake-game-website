@@ -4,7 +4,7 @@ const scoreElement = document.getElementById('score-board');
 const scale = 20;
 let score = 0;
 let snake = [
-    {x: scale * 5, y:// scale * 5},
+    {x: scale * 5, y: scale * 5},
     {x: scale * 4, y: scale * 5},
     {x: scale * 3, y: scale * 5},
     {x: scale * 2, y: scale * 5},
@@ -32,45 +32,33 @@ document.addEventListener('keydown', (e) => {
 });
 
 function draw() {
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    snake.forEach((part, index) => {
-        ctx.fillStyle = index === 0 ? '#2ecc71' : '#27ae60';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    snake.forEach((part) => {
+        ctx.fillStyle = 'green';
         ctx.fillRect(part.x, part.y, scale, scale);
     });
-
-    ctx.fillStyle = '#e74c3c';
-    ctx.fillRect(food.x, food.y, scale, scale);
-
+    ctx.fillStyle = 'red';
+    ctx.fillRect(food.x, food    .y, scale, scale);
+    ctx.fillStyle = 'white';
     scoreElement.textContent = `Score: ${score}`;
 }
 
 function update() {
     direction = nextDirection;
     let head = {x: snake[0].x, y: snake[0].y};
-
-    if (direction === 'UP') {
-        head.y -= scale;
-    } else if (direction === 'DOWN') {
-        head.y += scale;
-    } else if (direction === 'LEFT') {
-        head.x -= scale;
-    } else if (direction === 'RIGHT') {
-        head.x += scale;
-    }
-
+    if (direction === 'UP') head.y -= scale;
+    if (direction === 'DOWN') head.y += scale;
+    if (direction === 'LEFT') head.x -= scale;
+    if (direction === 'RIGHT') head.x += scale;
     snake.unshift(head);
-
     if (snake[0].x === food.x && snake[0].y === food.y) {
         score++;
         food = {x: Math.floor(Math.random() * (canvas.width / scale)) * scale, y: Math.floor(Math.random() * (canvas.height / scale)) * scale};
     } else {
         snake.pop();
     }
-
-    if (snake[0].x < 0 || snake[0].x >= canvas.width || snake[0].y < 0 || snake[0].y >= canvas.height || checkCollision()) {
-        alert(`Game Over! Your score is ${score}.`);
+    if (snake[0].x < 0 || snake[0].x >= canvas.width || snake[0].y < 0 || snake[0].y >= canvas.height || snake.slice(1).some((part) => part.x === snake[0].x && part.y === snake[0].y)) {
+        alert('Game Over!');
         score = 0;
         snake = [
             {x: scale * 5, y: scale * 5},
@@ -83,15 +71,6 @@ function update() {
         nextDirection = 'RIGHT';
         food = {x: Math.floor(Math.random() * (canvas.width / scale)) * scale, y: Math.floor(Math.random() * (canvas.height / scale)) * scale};
     }
-}
-
-function checkCollision() {
-    for (let i = 1; i < snake.length; i++) {
-        if (snake[i].x === snake[0].x && snake[i].y === snake[0].y) {
-            return true;
-        }
-    }
-    return false;
 }
 
 setInterval(() => {
