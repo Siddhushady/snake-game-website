@@ -15,8 +15,8 @@ body {
 
 h1 {
     margin-bottom: 10px;
-    font-size: 3rem;
-    text-shadow: 2px 2px 4px rgba(0        ,0,0,0.5);
+    font-height: 3rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
 }
 
 #score-board {
